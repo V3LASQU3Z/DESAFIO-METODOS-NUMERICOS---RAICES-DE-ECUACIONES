@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Raíces - Métodos Numéricos</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+    <link rel="stylesheet" href="estilos.css">
+    
+</head>
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">CALCULADORA DE RAICES</div>
+            <h1>METODOS NUMERICOS</h1>
+            <p>Bisección • Newton-Raphson • Secante</p>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container">
+
+        <!-- CONTROL SECTION -->
+        <div class="control-section">
+            <div class="section-title">Configuración del Problema</div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Función f(x)</label>
+                    <input type="text" id="functionInput" value="x^3 - exp(0.8*x) - 20" placeholder="Ej: x^3 - exp(0.8*x) - 20">
+                </div>
+
+                <div class="form-group">
+                    <label>Intervalo [a, b] para Bisección</label>
+                    <input type="text" id="intervalInput" value="3, 4" placeholder="Ej: 3, 4">
+                </div>
+
+                <div class="form-group">
+                    <label>Punto Inicial x₀ (Newton & Secante)</label>
+                    <input type="number" id="x0Input" value="5" placeholder="Ej: 5" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label>Segundo Punto x₁ (Secante)</label>
+                    <input type="number" id="x1Input" value="6" placeholder="Ej: 6" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label>Tolerancia (ε)</label>
+                    <input type="number" id="toleranceInput" value="0.0001" step="0.00001" placeholder="Ej: 0.0001">
+                </div>
+
+                <div class="form-group">
+                    <label>Máximo de Iteraciones</label>
+                    <input type="number" id="maxIterInput" value="100" placeholder="Ej: 100">
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="solveAll()">▶ Calcular los 3 Métodos</button>
+                <button class="btn btn-secondary" onclick="resetForm()">↻ Limpiar Valores</button>
+            </div>
+        </div>
+
+        <!-- TABS SECTION -->
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <button class="tab-button active" onclick="switchTab(event, 'bisection')">Bisección</button>
+                <button class="tab-button" onclick="switchTab(event, 'newton')">Newton-Raphson</button>
+                <button class="tab-button" onclick="switchTab(event, 'secant')">Secante</button>
+            </div>
+
+            <div class="tabs-content">
+                <!-- BISECTION TAB -->
+                <div id="bisection" class="tab-pane active">
+                    <div class="graph-container">
+                        <div id="bisectionChart" style="width: 100%; height: 600px;"></div>
+                    </div>
+                    <div class="steps-container">
+                        <div class="steps-title">Pasos de Iteración - Bisección</div>
+                        <div id="bisectionSteps"></div>
+                    </div>
+                </div>
+
+                <!-- NEWTON TAB -->
+                <div id="newton" class="tab-pane">
+                    <div class="graph-container">
+                        <div id="newtonChart" style="width: 100%; height: 600px;"></div>
+                    </div>
+                    <div class="steps-container">
+                        <div class="steps-title">Pasos de Iteración - Newton-Raphson</div>
+                        <div id="newtonSteps"></div>
+                    </div>
+                </div>
+
+                <!-- SECANT TAB -->
+                <div id="secant" class="tab-pane">
+                    <div class="graph-container">
+                        <div id="secantChart" style="width: 100%; height: 600px;"></div>
+                    </div>
+                    <div class="steps-container">
+                        <div class="steps-title">Pasos de Iteración - Secante</div>
+                        <div id="secantSteps"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPARISON SECTION -->
+        <div class="comparison-section">
+            <div class="comparison-title">📊 Análisis Comparativo Final</div>
+
+            <div class="comparison-grid" id="comparisonResults">
+                <div class="result-card">
+                    <div class="result-header">Bisección</div>
+                    <div class="result-item">
+                        <span class="result-label">Raíz encontrada:</span>
+                        <span class="result-value" id="bisectionRoot">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Iteraciones:</span>
+                        <span class="result-value" id="bisectionIter">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">f(x):</span>
+                        <span class="result-value" id="bisectionFx">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Error:</span>
+                        <span class="result-value" id="bisectionErr">-</span>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-header">Newton-Raphson</div>
+                    <div class="result-item">
+                        <span class="result-label">Raíz encontrada:</span>
+                        <span class="result-value" id="newtonRoot">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Iteraciones:</span>
+                        <span class="result-value" id="newtonIter">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">f(x):</span>
+                        <span class="result-value" id="newtonFx">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Error:</span>
+                        <span class="result-value" id="newtonErr">-</span>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-header">Secante</div>
+                    <div class="result-item">
+                        <span class="result-label">Raíz encontrada:</span>
+                        <span class="result-value" id="secantRoot">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Iteraciones:</span>
+                        <span class="result-value" id="secantIter">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">f(x):</span>
+                        <span class="result-value" id="secantFx">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Error:</span>
+                        <span class="result-value" id="secantErr">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-box">
+                <div class="analysis-title">Análisis de Eficiencia</div>
+                <div class="analysis-text" id="analysisText">
+                    Haz clic en "Calcular los 3 Métodos" para ver el análisis comparativo detallado.
+                </div>
+            </div>
+        </div>
+        <center><footer>© 2025 Brayan Cesar Quispe Velasquez - Todos los derechos reservados</footer></center>
+    </div>
+
+    <script src="javascript.js">
+        
+    </script>
+
+</body>
+</html>
